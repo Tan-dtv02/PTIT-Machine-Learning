@@ -1,0 +1,15 @@
+# Môi trường ảo
+venv/
+.venv/
+
+# Tệp sinh ra khi chạy Python, notebook
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Cài đặt riêng của trình soạn thảo
+.vscode/
+.idea/
+
+
+
