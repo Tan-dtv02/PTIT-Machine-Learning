@@ -1,13 +1,9 @@
 # Prompt gán nhãn cho Claude
 
-Dùng để Claude gán nhãn các câu trong `data/can_gan.csv`. Luật giữ đúng hướng dẫn gán nhãn v2.2, cũng là luật đã dùng cho các nhãn Claude có sẵn trong `data/nhan.csv`, để cả bộ dữ liệu chung một chuẩn.
+Toàn bộ nhãn AI trong `data/03.labeled/reviews.csv` được gán theo luật dưới đây, để cả bộ chung một chuẩn.
+Riêng 402 câu có người gán thì lấy nhãn người (xem README, mục Độ tin cậy nhãn).
 
-Cách làm mỗi đợt:
-
-1. Lấy 1.000 dòng tiếp theo trong `data/can_gan.csv` (đợt 1 là dòng 1–1.000, đợt 2 là 1.001–2.000, …), lưu thành một tệp CSV riêng.
-2. Mở cuộc trò chuyện mới với Claude, đính kèm tệp đó và dán prompt bên dưới.
-3. Lưu kết quả Claude trả về thành `data/claude_dot/dot_001.csv`, `dot_002.csv`, …
-4. Chạy lại `python ghep_nhan.py`.
+Cách làm: đính kèm cho Claude một tệp 2 cột `review_id, noi_dung` (khoảng 500 câu một lần), dán prompt bên dưới, lưu kết quả Claude trả về.
 
 ```
 Tệp đính kèm có 2 cột review_id, noi_dung: đánh giá của khách trên Điện Máy Xanh.
