@@ -15,3 +15,5 @@ __pycache__/
 
 # Dữ liệu thô của RetailRocket, tải lại từ Kaggle bằng notebook
 RetailRocket/data/01.raw/
+
+
