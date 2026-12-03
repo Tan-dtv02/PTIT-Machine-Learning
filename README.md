@@ -4,11 +4,11 @@ Dự án bài tập lớn Học máy: xây dựng mô hình của ba bộ dữ l
 
 ## Các bộ dữ liệu
 
-| Thư mục | Bộ dữ liệu                      | Bài toán                | Trạng thái                   |
-| ------- | ------------------------------- | ----------------------- | ---------------------------- |
-| A       | (chưa chọn)                     |                         |                              |
-| B       | (chưa chọn)                     |                         |                              |
-| DMX     | Đánh giá sản phẩm Điện Máy Xanh | Phân loại cảm xúc 3 lớp | Đã chia tập, chưa huấn luyện |
+| Thư mục      | Bộ dữ liệu                                       | Bài toán                                  | Trạng thái                                     |
+| ------------ | ------------------------------------------------ | ----------------------------------------- | ---------------------------------------------- |
+| RetailRocket | Nhật ký hành vi trên web bán hàng (Retailrocket) | Phân loại phiên truy cập có mua hay không | Đã tạo bảng phiên và chia tập, chưa huấn luyện |
+| TaFeng       | Giao dịch siêu thị Ta-Feng                       | Hồi quy chi tiêu và phân cụm khách hàng   | Chưa làm                                       |
+| DMX          | Đánh giá sản phẩm Điện Máy Xanh                  | Phân loại cảm xúc 3 lớp                   | Đã chia tập, chưa huấn luyện                   |
 
 ## Cấu trúc
 
@@ -18,7 +18,13 @@ PTIT-Machine-Learning/
 ├── requirements.txt     một tệp chung cho cả dự án
 ├── .gitignore
 ├── app/                  web app chung
-├── A/, B/
+├── RetailRocket/
+│   ├── README.md
+│   ├── data/
+│   │   ├── 01.raw/          events.csv tải từ Kaggle (không đưa lên git)
+│   │   └── 02.clean/        phien.csv: mỗi dòng một phiên, đã có đặc trưng, nhãn và cột chia tập
+│   └── notebooks/       khám phá, xử lý, huấn luyện
+├── TaFeng/
 └── DMX/
     ├── README.md
     ├── prompt_gan_nhan.md   luật để Claude gán nhãn
@@ -36,14 +42,14 @@ PTIT-Machine-Learning/
 
 - Một môi trường ảo, một `requirements.txt`, một `.gitignore` ở thư mục gốc cho cả dự án.
 - Mỗi bộ dữ liệu cùng một khuôn: `data/` (`01.raw` … `04.splits`), `src/`, `notebooks/`, `models/`, `README.md`.
+- Tên thư mục đặt theo tên nguồn dữ liệu, không dấu, không dấu cách.
 - Không sửa tay tệp trong `01.raw/`. Các thư mục `02` và `04` do code sinh ra, xóa đi thì chạy lại code là có; `03.labeled/reviews.csv` là kết quả gán nhãn nên không tạo lại bằng code.
 - Các bước đánh số giống nhau: 01 thô, 02 làm sạch, 03 gán nhãn, 04 chia tập, 05 huấn luyện. Thư mục dữ liệu và script mang số của bước tạo ra nó.
 - Mỗi bộ cuối cùng lưu mô hình vào `<bộ>/models/`: nhận dữ liệu đầu vào, trả ra kết quả dự đoán. Web app chỉ đọc mô hình từ đây.
-- Tệp văn bản dùng xuống dòng CRLF.
 
 ## Web app
 
-Một app chung, thanh menu `A | B | DMX`. Bấm vào bộ nào thì app hiện phần của bộ đó: trực quan hóa dữ liệu từ `03.labeled/` (khách hàng đánh giá sản phẩm thế nào) và nạp mô hình để nhập thử, xem kết quả.
+Một app chung, thanh menu `RetailRocket | TaFeng | DMX`. Bấm vào bộ nào thì app hiện phần của bộ đó: trực quan hóa dữ liệu và nạp mô hình để nhập thử, xem kết quả.
 
 ## Cài đặt
 
