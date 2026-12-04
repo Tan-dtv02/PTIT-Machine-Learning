@@ -7,7 +7,7 @@ Dự án bài tập lớn Học máy: xây dựng mô hình của ba bộ dữ l
 | Thư mục      | Bộ dữ liệu                                       | Bài toán                                  | Trạng thái                                     |
 | ------------ | ------------------------------------------------ | ----------------------------------------- | ---------------------------------------------- |
 | RetailRocket | Nhật ký hành vi trên web bán hàng (Retailrocket) | Phân loại phiên truy cập có mua hay không | Đã tạo bảng phiên và chia tập, chưa huấn luyện |
-| TaFeng       | Giao dịch siêu thị Ta-Feng                       | Hồi quy chi tiêu và phân cụm khách hàng   | Chưa làm                                       |
+| TaFeng       | Giao dịch siêu thị Ta-Feng                       | Hồi quy chi tiêu và phân cụm khách hàng   | Đã tạo bảng khách và chia tập, chưa huấn luyện |
 | DMX          | Đánh giá sản phẩm Điện Máy Xanh                  | Phân loại cảm xúc 3 lớp                   | Đã chia tập, chưa huấn luyện                   |
 
 ## Cấu trúc
@@ -25,6 +25,10 @@ PTIT-Machine-Learning/
 │   │   └── 02.clean/        phien.csv: mỗi dòng một phiên, đã có đặc trưng, nhãn và cột chia tập
 │   └── notebooks/       khám phá, xử lý, huấn luyện
 ├── TaFeng/
+│   ├── README.md
+│   ├── data/
+│   │   └── 02.clean/        khach.csv: mỗi dòng một khách, đã có đặc trưng, nhãn và cột chia tập
+│   └── notebooks/       khám phá, xử lý, huấn luyện (dữ liệu thô tải bằng kagglehub, không lưu vào repo)
 └── DMX/
     ├── README.md
     ├── prompt_gan_nhan.md   luật để Claude gán nhãn
@@ -35,7 +39,7 @@ PTIT-Machine-Learning/
     │   └── 04.splits/       train / val / test để huấn luyện
     ├── src/             code từng bước (02.lam_sach.py, 04.chia_tap.py), 03.kappa.py đo độ tin cậy nhãn
     ├── notebooks/       phân tích, huấn luyện
-    └── models/          mô hình đã huấn luyện (chưa có)
+    └── models/          mô hình đã huấn luyện
 ```
 
 ## Quy ước chung
