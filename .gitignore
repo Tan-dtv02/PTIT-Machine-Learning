@@ -11,9 +11,8 @@ __pycache__/
 .vscode/
 .idea/
 
-
-
 # Dữ liệu thô của RetailRocket, tải lại từ Kaggle bằng notebook
 RetailRocket/data/01.raw/
 
-
+# Dữ liệu thô của TaFeng, tải lại từ Kaggle bằng notebook
+TaFeng/data/01.raw/
