@@ -1,3 +1,6 @@
 # Thư viện dùng chung cho các bộ dữ liệu trong repo. Bước nào cần thêm thì thêm vào đây.
 pandas==3.0.6
 openpyxl==3.1.5  # đọc file Excel mẫu ở bước đo kappa
+matplotlib  # vẽ biểu đồ trong notebook
+scikit-learn  # chia tập, mô hình
+kagglehub  # tải dữ liệu RetailRocket, TaFeng từ Kaggle
