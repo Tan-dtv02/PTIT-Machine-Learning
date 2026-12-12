@@ -8,10 +8,12 @@ Khách không quay lại thì chi tiêu tháng 2 bằng 0. Cùng bảng khách n
 
 ## Các bước
 
-| Bước                   | Làm gì                                                                             | Ở đâu                                      | Ra                        |
-| ---------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------ | ------------------------- |
-| 1. Thu thập            | Tải từ Kaggle bằng `kagglehub`, đọc thẳng từ bộ nhớ đệm, không lưu vào repo        | `notebooks/TaFeng_kham_pha_va_xu_ly.ipynb` |                           |
-| 2. Làm sạch, đặc trưng | Làm sạch, chọn mốc thời gian và ngưỡng, gom mỗi khách một dòng, tạo nhãn, chia tập | `notebooks/TaFeng_kham_pha_va_xu_ly.ipynb` | `data/02.clean/khach.csv` |
+| Bước                   | Làm gì                                                                             | Ở đâu                                      | Ra                         |
+| ---------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------ | -------------------------- |
+| 1. Thu thập            | Tải từ Kaggle bằng `kagglehub`, đọc thẳng từ bộ nhớ đệm, không lưu vào repo        | `notebooks/TaFeng_kham_pha_va_xu_ly.ipynb` |                            |
+| 2. Làm sạch, đặc trưng | Làm sạch, chọn mốc thời gian và ngưỡng, gom mỗi khách một dòng, tạo nhãn, chia tập | `notebooks/TaFeng_kham_pha_va_xu_ly.ipynb` | `data/02.clean/khach.csv`  |
+| 3. Hồi quy             | Dự đoán chi tiêu tháng 2: mốc so sánh, LASSO một bước, hurdle (2 bước), phân tích  | `notebooks/02_hoi_quy.ipynb`               | `models/hoi_quy.joblib`    |
+| 4. Phân cụm            | K-Means chia khách thành 3 nhóm, kiểm tra lại bằng tháng 2                         | `notebooks/03_phan_cum.ipynb`              | `models/phan_cum.joblib`   |
 
 ## Dữ liệu
 
@@ -62,8 +64,60 @@ Không chia theo thời gian vì mọi khách dùng cùng một mốc.
 | val   | 2.510    | 61%                  |
 | test  | 2.511    | 61%                  |
 
-## Việc còn lại
+## Kết quả hồi quy
 
-1. Hồi quy chi tiêu tháng 2: mốc so sánh đơn giản, hồi quy tuyến tính, Ridge, LASSO, rồi RF, GBM. Chi tiêu lệch mạnh nên dự đoán trên log(1 + tiền). Đánh giá bằng MAE, RMSE, R².
-2. Mô hình hai bước (hurdle): đoán có quay lại không, rồi đoán chi bao nhiêu nếu quay lại.
-3. Phân cụm khách hàng trên cùng bảng khách.
+Dự đoán trên log(1 + tiền tháng 2), chấm trên toàn bộ khách (kể cả khách chi 0). Mô hình hurdle gồm 2 bước:
+bước 1 logistic đoán khách có quay lại không, bước 2 đoán chi bao nhiêu nếu quay lại (học trên khách có mua).
+Dự đoán = xác suất quay lại × log tiền nếu mua.
+
+| Mô hình                        | MAE (log) | RMSE (log) | R²     | MAE (tiền) | Top 20% khách nắm % tiền T2 |
+| ------------------------------ | --------- | ---------- | ------ | ---------- | --------------------------- |
+| Đoán trung bình                | 3,297     | 3,470      | ≈ 0    | 988        | 20,4%                       |
+| Sàn: T2 = T1                   | 3,024     | 4,334      | -0,560 | 1.350      | 40,2%                       |
+| LASSO một bước (tham khảo)     | 2,828     | 3,163      | 0,169  | 1.054      | 43,5%                       |
+| Chính: logistic + LASSO        | 2,819     | 3,155      | 0,173  | 875        | 44,3%                       |
+| **Trần: logistic + GBM (chọn)** | **2,813** | **3,149**  | **0,176** | **855** | **45,1%**                   |
+
+Kết quả trên tập test. Mức tối đa của cột top 20% (xếp theo tiền thật) là 69,5%.
+
+| Phần của hurdle (mức trần)            | Kết quả trên test         |
+| ------------------------------------- | ------------------------- |
+| Bước 1: có quay lại không (logistic)  | AUC 0,717                 |
+| Bước 2: chi bao nhiêu (GBM, khách có mua) | MAE (log) 0,718, R² 0,323 |
+
+Nhận định chính:
+
+- Cả 3 mô hình đều tốt hơn 2 mốc. Hurdle có lợi rõ nhất trên tiền thật: MAE tiền giảm từ 1.054 xuống 855 (~19%).
+- Nút thắt là bước 1. Bước 2 đoán tiền khá tốt, nhưng đoán khách có quay lại hay không chỉ đạt AUC ~0,72.
+  Thử mô hình mạnh hơn (GBM) và thêm đặc trưng đều không vượt được -> giới hạn nằm ở dữ liệu:
+  56,4% khách chỉ có 2-3 lần đi trước tháng 2, và tháng 2 là tháng ngay sau Tết (24/01/2001).
+- Đặt ngưỡng 0,5 thay cho nhân xác suất cho MAE thấp hơn (2,50 trên val) nhưng R² xấu đi: nhân xác suất là đoán giá trị trung bình (hợp RMSE, R²), đặt ngưỡng là đoán giá trị trung vị (hợp MAE).
+- Về ứng dụng: 20% khách được đoán chi nhiều nhất nắm 45,1% tiền tháng 2, gấp 2,25 lần chọn bừa.
+
+## Kết quả phân cụm
+
+K-Means trên 5 cột `so_lan_di`, `ngay_tu_lan_cuoi`, `tong_tien`, `tien_tb_moi_lan`, `so_nhom_hang` (lấy log1p rồi chuẩn hóa).
+Chọn k = 3 bằng elbow và silhouette (0,287). Hành vi tháng 2 chỉ dùng để kiểm tra lại, không dùng để phân cụm.
+
+| Cụm          | % khách | Số lần đi | Chi mỗi lần | Quay lại T2 | % doanh thu T2 |
+| ------------ | ------- | --------- | ----------- | ----------- | -------------- |
+| Thân thiết   | 24,5%   | 8         | 704         | 86%         | 48,2%          |
+| Mua theo đợt | 42,3%   | 3         | 1.207       | 54%         | 38,9%          |
+| Vãng lai     | 33,2%   | 2         | 326         | 52%         | 12,9%          |
+
+Số lần đi và chi mỗi lần là trung vị của từng cụm.
+
+- 1/4 khách (Thân thiết) mang lại gần 1/2 doanh thu tháng 2.
+- Mua theo đợt đi ít như Vãng lai nhưng mỗi lần chi gấp ~3,7 lần.
+- Khớp với phần hồi quy: 2 nhóm Mua theo đợt và Vãng lai chỉ quay lại ~50%, nên khó đoán.
+
+## Dùng mô hình
+
+Hai tệp trong `models/` là dict, đọc bằng `joblib.load`:
+
+| Tệp               | Gồm                                                                                   | Cách dự đoán                                                                 |
+| ----------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `hoi_quy.joblib`  | `logistic`, `buoc_2` (GBM), `cot_so`, `cot_chu`, `ten_mo_hinh`, `ket_qua_test`        | p = `logistic.predict_proba`, tiền = expm1(p × `buoc_2.predict`)             |
+| `phan_cum.joblib` | `chuan_hoa`, `kmeans`, `pca`, `cot`, `ten_cum`, `chan_dung`, `kiem_tra_t2`            | 5 cột -> log1p -> `chuan_hoa.transform` -> `kmeans.predict` -> `ten_cum`     |
+
+Mô hình lưu bằng scikit-learn trên Colab, cần cài cùng phiên bản scikit-learn khi nạp lại.
