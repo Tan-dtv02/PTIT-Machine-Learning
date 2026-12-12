@@ -7,8 +7,8 @@ Dự án bài tập lớn Học máy: xây dựng mô hình của ba bộ dữ l
 | Thư mục      | Bộ dữ liệu                                       | Bài toán                                  | Trạng thái                                     |
 | ------------ | ------------------------------------------------ | ----------------------------------------- | ---------------------------------------------- |
 | RetailRocket | Nhật ký hành vi trên web bán hàng (Retailrocket) | Phân loại phiên truy cập có mua hay không | Đã tạo bảng phiên và chia tập, chưa huấn luyện |
-| TaFeng       | Giao dịch siêu thị Ta-Feng                       | Hồi quy chi tiêu và phân cụm khách hàng   | Đã tạo bảng khách và chia tập, chưa huấn luyện |
-| DMX          | Đánh giá sản phẩm Điện Máy Xanh                  | Phân loại cảm xúc 3 lớp                   | Đã chia tập, chưa huấn luyện                   |
+| TaFeng       | Giao dịch siêu thị Ta-Feng                       | Hồi quy chi tiêu và phân cụm khách hàng   | Xong hồi quy và phân cụm, đã lưu mô hình       |
+| DMX          | Đánh giá sản phẩm Điện Máy Xanh                  | Phân loại cảm xúc 3 lớp                   | Đã tạo vector ViSoBERT và huấn luyện bản đầu   |
 
 ## Cấu trúc
 
@@ -17,18 +17,25 @@ PTIT-Machine-Learning/
 ├── README.md
 ├── requirements.txt     một tệp chung cho cả dự án
 ├── .gitignore
-├── app/                  web app chung
+├── app.py               web app chung (Streamlit)
 ├── RetailRocket/
 │   ├── README.md
 │   ├── data/
 │   │   ├── 01.raw/          events.csv tải từ Kaggle (không đưa lên git)
 │   │   └── 02.clean/        phien.csv: mỗi dòng một phiên, đã có đặc trưng, nhãn và cột chia tập
-│   └── notebooks/       khám phá, xử lý, huấn luyện
+│   └── notebooks/
+│       └── RR.kham_pha_va_xu_ly.ipynb
 ├── TaFeng/
 │   ├── README.md
 │   ├── data/
 │   │   └── 02.clean/        khach.csv: mỗi dòng một khách, đã có đặc trưng, nhãn và cột chia tập
-│   └── notebooks/       khám phá, xử lý, huấn luyện (dữ liệu thô tải bằng kagglehub, không lưu vào repo)
+│   ├── notebooks/
+│   │   ├── TaFeng_kham_pha_va_xu_ly.ipynb   khám phá, xử lý (dữ liệu thô tải bằng kagglehub)
+│   │   ├── 02_hoi_quy.ipynb                 hồi quy chi tiêu tháng 2 (hurdle)
+│   │   └── 03_phan_cum.ipynb                phân cụm khách hàng (K-Means)
+│   └── models/
+│       ├── hoi_quy.joblib
+│       └── phan_cum.joblib
 └── DMX/
     ├── README.md
     ├── prompt_gan_nhan.md   luật để Claude gán nhãn
@@ -38,14 +45,17 @@ PTIT-Machine-Learning/
     │   ├── 03.labeled/      dữ liệu đã gán nhãn (nhãn sao, nhãn AI/người): dữ liệu chuẩn cuối cùng; kèm mẫu đo kappa
     │   └── 04.splits/       train / val / test để huấn luyện
     ├── src/             code từng bước (02.lam_sach.py, 04.chia_tap.py), 03.kappa.py đo độ tin cậy nhãn
-    ├── notebooks/       phân tích, huấn luyện
+    ├── notebooks/
+    │   ├── DMX_kham_pha_va_xu_ly.ipynb
+    │   ├── 02_vector_cau.ipynb      tạo vector câu bằng ViSoBERT
+    │   └── 03_huan_luyen.ipynb
     └── models/          mô hình đã huấn luyện
 ```
 
 ## Quy ước chung
 
 - Một môi trường ảo, một `requirements.txt`, một `.gitignore` ở thư mục gốc cho cả dự án.
-- Mỗi bộ dữ liệu cùng một khuôn: `data/` (`01.raw` … `04.splits`), `src/`, `notebooks/`, `models/`, `README.md`.
+- Mỗi bộ dữ liệu cùng một khuôn: `README.md`, `data/`, `notebooks/`, `models/`. DMX có thêm `src/` và dữ liệu chia đủ các bước `01.raw` … `04.splits`.
 - Tên thư mục đặt theo tên nguồn dữ liệu, không dấu, không dấu cách.
 - Không sửa tay tệp trong `01.raw/`. Các thư mục `02` và `04` do code sinh ra, xóa đi thì chạy lại code là có; `03.labeled/reviews.csv` là kết quả gán nhãn nên không tạo lại bằng code.
 - Các bước đánh số giống nhau: 01 thô, 02 làm sạch, 03 gán nhãn, 04 chia tập, 05 huấn luyện. Thư mục dữ liệu và script mang số của bước tạo ra nó.
