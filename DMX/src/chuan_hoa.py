@@ -14,8 +14,7 @@ from pathlib import Path
 
 import pandas as pd
 
-DATA = Path(__file__).resolve().parents[1] / "data"  # src/ nằm cạnh data/; chạy từ thư mục nào cũng được
-
+DATA = Path(__file__).resolve().parents[1] / "data"  
 teen = pd.read_csv(DATA / "teencode.csv", dtype=str, keep_default_na=False)
 TEENCODE = dict(zip(teen["viet_tat"].str.strip(), teen["day_du"].str.strip()))  # {"ko": "không", ...}
 
