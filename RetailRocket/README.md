@@ -12,7 +12,7 @@ dự đoán phiên đó có kết thúc bằng một giao dịch mua hàng hay k
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- | ------------------------- |
 | 1. Thu thập             | Tải từ Kaggle bằng `kagglehub`                                                                                                                    | `notebooks/RR.kham_pha_va_xu_ly.ipynb` | `data/01.raw/`            |
 | 2. Gom phiên, đặc trưng | Cắt phiên (cách nhau quá 30 phút là phiên mới), bỏ hành động từ lúc mua trở đi, tạo đặc trưng, giữ phiên có ≥ 4 thao tác, chia tập theo thời gian | `notebooks/RR.kham_pha_va_xu_ly.ipynb` | `data/02.clean/phien.csv` |
-| 3. Huấn luyện, đánh giá | 3 tầng mô hình, chọn ngưỡng, chấm test, phân tích lỗi (xem mục Huấn luyện bên dưới)                                                               | `notebooks/02_phan_loai.ipynb`         | `models/phan_loai.joblib` |
+| 3. Huấn luyện, đánh giá | 3 tầng mô hình, chọn ngưỡng, chấm test, phân tích lỗi (xem mục Huấn luyện bên dưới)                                                               | `notebooks/02_RR_phan_loai.ipynb`         | `models/phan_loai.joblib` |
 
 ## Dữ liệu
 
@@ -50,7 +50,7 @@ Chia theo thời gian bắt đầu phiên, học từ quá khứ để đoán t�
 
 5,27% phiên trong test là của khách đã có phiên trong train. `visitorid` không đưa vào mô hình nên không gây rò rỉ.
 
-## Huấn luyện (`notebooks/02_phan_loai.ipynb`)
+## Huấn luyện (`notebooks/02_RR_phan_loai.ipynb`)
 
 Một notebook duy nhất
 
