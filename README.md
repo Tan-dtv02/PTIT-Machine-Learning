@@ -1,6 +1,8 @@
 # PTIT – Học máy: Bài tập lớn nhóm 8
 
-## Tên đề tài: Ứng dụng Học máy trong bài toán liên quan đến thương mại điện tử: Dự đoán mua hàng, Dự đoán chi tiêu và Phân tích cảm xúc đánh giá sản phẩm của khách hàng.
+## Tên đề tài: Ứng dụng học máy trong việc Phân tích và Dự đoán trong lĩnh vực Thương mại điện tử
+
+Các bài toán bao gồm: Dự đoán mua hàng, Dự đoán chi tiêu và Phân tích cảm xúc đánh giá sản phẩm của khách hàng.
 
 Nhóm xây dựng mô hình cho **3 bộ dữ liệu độc lập cùng chủ đề mua sắm và đánh giá sản phẩm**. Mỗi bộ giải một bài toán riêng
 (hồi quy, phân cụm, phân loại nhị phân, phân loại văn bản 3 lớp).
