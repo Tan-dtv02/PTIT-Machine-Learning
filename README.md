@@ -16,6 +16,7 @@ Nhóm xây dựng mô hình cho **3 bộ dữ liệu độc lập cùng chủ đ
 
 **Nguyễn Hải Dương** : Chịu trách nhiệm xử lý và huấn luyện mô hình trên bộ dữ liệu Đánh giá sản phẩm trên Điện Máy Xanh
 
+- DMX: Tiền xử lý dữ liệu đánh giá: làm sạch, chuẩn hóa teencode
 - DMX: trích xuất đặc trưng bằng ViSoBERT
 - DMX: huấn luyện và so sánh mô hình: 3 cách biểu diễn câu (TF-IDF gốc, TF-IDF chuẩn hóa teencode, ViSoBERT) × 2 thuật toán (Logistic Regression, LinearSVC)
 
