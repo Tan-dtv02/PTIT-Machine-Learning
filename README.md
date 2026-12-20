@@ -1,71 +1,93 @@
-# PTIT – Học máy
+# PTIT – Học máy: Bài tập lớn nhóm 8
 
-Dự án bài tập lớn Học máy: xây dựng mô hình của ba bộ dữ liệu độc lập, dùng một app chung để trực quan hóa
+## Tên đề tài: Ứng dụng Học máy trong bài toán liên quan đến thương mại điện tử: Dự đoán mua hàng, Dự đoán chi tiêu và Phân tích cảm xúc đánh giá sản phẩm của khách hàng.
 
-## Các bộ dữ liệu
+Nhóm xây dựng mô hình cho **3 bộ dữ liệu độc lập cùng chủ đề mua sắm và đánh giá sản phẩm**. Mỗi bộ giải một bài toán riêng
+(hồi quy, phân cụm, phân loại nhị phân, phân loại văn bản 3 lớp).
 
-| Thư mục      | Bộ dữ liệu                                       | Bài toán                                  | Trạng thái                                     |
-| ------------ | ------------------------------------------------ | ----------------------------------------- | ---------------------------------------------- |
-| RetailRocket | Nhật ký hành vi trên web bán hàng (Retailrocket) | Phân loại phiên truy cập có mua hay không | Đã tạo bảng phiên và chia tập, chưa huấn luyện |
-| TaFeng       | Giao dịch siêu thị Ta-Feng                       | Hồi quy chi tiêu và phân cụm khách hàng   | Xong hồi quy và phân cụm, đã lưu mô hình       |
-| DMX          | Đánh giá sản phẩm Điện Máy Xanh                  | Phân loại cảm xúc 3 lớp                   | Đã tạo vector ViSoBERT và huấn luyện bản đầu   |
+## 1. Thành viên và phân công
 
-## Cấu trúc
+**Đỗ Văn Tân** (nhóm trưởng) : Tiền xử lý dữ liệu thô và trích chọn đặc trưng cho ba bộ dữ liệu, Xử lý Huấn luyện bộ TaFeng
+
+- Khám phá và xử lý dữ liệu, trích chọn đặc trưng cho cả 3 bộ dữ liệu
+- DMX: cào dữ liệu, làm sạch, gán nhãn, đo kappa, chia tập, chuẩn hóa teencode
+- Huấn luyện và đánh giá bài toán Hồi quy chi tiêu và phân cụm khách hàng trên tập dữ liệu TaFeng
+- Thực hiện huấn luyện và đánh giá tầng sàn cho bộ dữ liệu RetailRocket (Logistic Regression)
+
+**Nguyễn Hải Dương** : Chịu trách nhiệm xử lý và huấn luyện mô hình trên bộ dữ liệu Đánh giá sản phẩm trên Điện Máy Xanh
+
+- DMX: trích xuất đặc trưng bằng ViSoBERT
+- DMX: huấn luyện và so sánh mô hình: 3 cách biểu diễn câu (TF-IDF gốc, TF-IDF chuẩn hóa teencode, ViSoBERT) × 2 thuật toán (Logistic Regression, LinearSVC)
+
+**Hoàng Minh Sơn** : Chịu trách nhiệm huấn luyện và đánh giá mô hình trên bộ dữ liệu Nhật ký hành vi trên web bán hàng Retailrocket
+
+- RetailRocket: huấn luyện và so sánh mô hình: tầng chính Random Forest, tầng trần Gradient Boosting
+
+## 2. Ba bộ dữ liệu
+
+| Thư mục        | Nguồn                                                       | Bài toán                                                     | Mỗi dòng là | Số dòng              |
+| -------------- | ----------------------------------------------------------- | ------------------------------------------------------------ | ----------- | -------------------- |
+| `TaFeng`       | Giao dịch siêu thị Ta Feng (Đài Loan), Kaggle               | Hồi quy chi tiêu tháng 2 của khách; phân cụm khách hàng      | 1 khách     | 16.7 nghìn dòng      |
+| `RetailRocket` | Nhật ký hành vi trên web bán hàng Retailrocket, Kaggle      | Phân loại nhị phân: phiên truy cập có kết thúc bằng mua hàng | 1 phiên     | 93.5 nghìn dòng      |
+| `DMX`          | Đánh giá sản phẩm Điện Máy Xanh, nhóm tự cào và tự gán nhãn | Phân loại cảm xúc 3 lớp: chê, trung tính, khen               | 1 câu       | 44.3 nghìn dòng      |
+| **Tổng**       |                                                             |                                                              |             | **154.5** nghìn dòng |
+
+Chi tiết từng bộ xem `README.md` trong thư mục của bộ đó.
+
+## 3. Cách làm chung
+
+- Khám phá dữ liệu, làm sạch, tạo đặc trưng, chia train / val / test có chống rò rỉ (TaFeng chia theo khách, RetailRocket chia theo thời gian, DMX chia phân tầng theo nhãn).
+- Mỗi bộ so sánh **mốc đơn giản** và **3 tầng mô hình**: sàn (mô hình đơn giản), chính, trần (mô hình mạnh nhất).
+- Chọn tham số trên val; **chấm test đúng một lần** với mô hình đã chọn.
+- Phân tích lỗi và đọc mô hình (hệ số, độ quan trọng đặc trưng) để giải thích kết quả.
+- Lưu mô hình cuối vào `<bộ>/models/` để web app dùng.
+
+## 4. Cấu trúc thư mục
 
 ```
 PTIT-Machine-Learning/
 ├── README.md
-├── requirements.txt     một tệp chung cho cả dự án
+├── requirements.txt
 ├── .gitignore
-├── app.py               web app chung (Streamlit)
-├── RetailRocket/
-│   ├── README.md
-│   ├── data/
-│   │   ├── 01.raw/          events.csv tải từ Kaggle (không đưa lên git)
-│   │   └── 02.clean/        phien.csv: mỗi dòng một phiên, đã có đặc trưng, nhãn và cột chia tập
-│   └── notebooks/
-│       └── RR.kham_pha_va_xu_ly.ipynb
+├── app.py                           web app demo
 ├── TaFeng/
 │   ├── README.md
-│   ├── data/
-│   │   └── 02.clean/        khach.csv: mỗi dòng một khách, đã có đặc trưng, nhãn và cột chia tập
+│   ├── data/02.clean/khach.csv      mỗi dòng 1 khách: đặc trưng, nhãn, cột chia tập
 │   ├── notebooks/
-│   │   ├── TaFeng_kham_pha_va_xu_ly.ipynb   khám phá, xử lý (dữ liệu thô tải bằng kagglehub)
+│   │   ├── TaFeng_kham_pha_va_xu_ly.ipynb   khám phá, làm sạch, tạo đặc trưng, chia tập
 │   │   ├── 02_hoi_quy.ipynb                 hồi quy chi tiêu tháng 2 (hurdle)
 │   │   └── 03_phan_cum.ipynb                phân cụm khách hàng (K-Means)
-│   └── models/
-│       ├── hoi_quy.joblib
-│       └── phan_cum.joblib
+│   └── models/                      hoi_quy.joblib, phan_cum.joblib
+├── RetailRocket/
+│   ├── README.md
+│   ├── data/02.clean/phien.csv      mỗi dòng 1 phiên: đặc trưng, nhãn, cột chia tập
+│   ├── notebooks/
+│   │   ├── RR.kham_pha_va_xu_ly.ipynb       khám phá, cắt phiên, tạo đặc trưng, chia tập
+│   │   └── 02_RR_phan_loai.ipynb            3 tầng mô hình, chọn ngưỡng, chấm test, phân tích lỗi
+│   └── models/                      phan_loai.joblib
 └── DMX/
     ├── README.md
-    ├── prompt_gan_nhan.md   luật để Claude gán nhãn
+    ├── prompt_gan_nhan.md           luật gán nhãn cảm xúc
     ├── data/
-    │   ├── 01.raw/          dữ liệu thô: review, sản phẩm
-    │   ├── 02.clean/        làm sạch
-    │   ├── 03.labeled/      dữ liệu đã gán nhãn (nhãn sao, nhãn AI/người): dữ liệu chuẩn cuối cùng; kèm mẫu đo kappa
-    │   └── 04.splits/       train / val / test để huấn luyện
-    ├── src/             code từng bước (02.lam_sach.py, 04.chia_tap.py), 03.kappa.py đo độ tin cậy nhãn
+    │   ├── 01.raw/                  review và sản phẩm thô
+    │   ├── 02.clean/                sau làm sạch
+    │   ├── 03.labeled/              đã gán nhãn (dữ liệu chuẩn cuối cùng), kèm mẫu đo kappa
+    │   ├── 04.splits/               train / val / test
+    │   ├── 05.vectors/              vector câu ViSoBERT
+    │   └── teencode.csv             từ điển viết tắt
+    ├── src/
+    │   ├── 02.lam_sach.py           làm sạch
+    │   ├── 03.kappa.py              đo độ tin cậy nhãn
+    │   ├── 04.chia_tap.py           chia tập
+    │   └── chuan_hoa.py             chuẩn hóa teencode, dùng chung cho notebook và web
     ├── notebooks/
-    │   ├── DMX_kham_pha_va_xu_ly.ipynb
-    │   ├── 02_vector_cau.ipynb      tạo vector câu bằng ViSoBERT
-    │   └── 03_huan_luyen.ipynb
-    └── models/          mô hình đã huấn luyện
+    │   ├── DMX_kham_pha_va_xu_ly.ipynb      khám phá dữ liệu
+    │   ├── 02_vector_cau.ipynb              tạo vector câu bằng ViSoBERT
+    │   └── 03_huan_luyen.ipynb              TF-IDF và ViSoBERT, chấm test, phân tích lỗi
+    └── models/                      dmx_tfidf_clf.joblib, dmx_visobert_clf.joblib
 ```
 
-## Quy ước chung
-
-- Một môi trường ảo, một `requirements.txt`, một `.gitignore` ở thư mục gốc cho cả dự án.
-- Mỗi bộ dữ liệu cùng một khuôn: `README.md`, `data/`, `notebooks/`, `models/`. DMX có thêm `src/` và dữ liệu chia đủ các bước `01.raw` … `04.splits`.
-- Tên thư mục đặt theo tên nguồn dữ liệu, không dấu, không dấu cách.
-- Không sửa tay tệp trong `01.raw/`. Các thư mục `02` và `04` do code sinh ra, xóa đi thì chạy lại code là có; `03.labeled/reviews.csv` là kết quả gán nhãn nên không tạo lại bằng code.
-- Các bước đánh số giống nhau: 01 thô, 02 làm sạch, 03 gán nhãn, 04 chia tập, 05 huấn luyện. Thư mục dữ liệu và script mang số của bước tạo ra nó.
-- Mỗi bộ cuối cùng lưu mô hình vào `<bộ>/models/`: nhận dữ liệu đầu vào, trả ra kết quả dự đoán. Web app chỉ đọc mô hình từ đây.
-
-## Web app
-
-Một app chung, thanh menu `RetailRocket | TaFeng | DMX`. Bấm vào bộ nào thì app hiện phần của bộ đó: trực quan hóa dữ liệu và nạp mô hình để nhập thử, xem kết quả.
-
-## Cài đặt
+## 6. Cài đặt và chạy
 
 Chạy một lần ở thư mục gốc (PowerShell):
 
@@ -75,4 +97,11 @@ python -m venv venv
 python -m pip install -r requirements.txt
 ```
 
-Mỗi lần mở terminal mới: `.\venv\Scripts\Activate.ps1` rồi `cd` vào thư mục của bộ dữ liệu để chạy.
+- Notebook huấn luyện chạy trên Google Colab hoặc Kaggle. Dữ liệu thô của TaFeng và RetailRocket không lưu trong repo, notebook khám phá tự tải lại bằng `kagglehub`.
+- Web app: `streamlit run app.py`. Web chỉ đọc mô hình trong các thư mục `models/`.
+
+## 7. Quy ước chung
+
+- Một môi trường ảo, một `requirements.txt`, một `.gitignore` ở thư mục gốc cho cả dự án.
+- Mỗi bộ dữ liệu cùng một khuôn: `README.md`, `data/`, `notebooks/`, `models/`. DMX có thêm `src/`.
+- `random_state=42` ở mọi bước ngẫu nhiên để chạy lại ra cùng kết quả.
