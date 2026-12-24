@@ -14,11 +14,11 @@ import pandas as pd
 
 sys.stdout.reconfigure(encoding="utf-8")
 
-DATA = Path(__file__).resolve().parents[1] / "data"  # src/ nằm cạnh data/; chạy từ thư mục nào cũng được
+DATA = Path(__file__).resolve().parents[1] / "data" 
 LABELED, SPLITS = DATA / "03.labeled", DATA / "04.splits"
-SEED = 42  # cố định để ai chạy lại cũng ra đúng các tập này
+SEED = 42  
 TEN_NHAN = {-1: "tiêu cực", 0: "trung tính", 1: "tích cực"}
-TY_LE = 0.15  # val và test mỗi tập chiếm 15% toàn bộ dữ liệu
+TY_LE = 0.15 
 
 
 def main():
@@ -26,7 +26,7 @@ def main():
     df = df.sample(frac=1, random_state=SEED)  # xáo trước
     tu_nhien = df[df["bo_sung"] == 0]
     vi_tri = tu_nhien.groupby("nhan").cumcount() / tu_nhien.groupby("nhan")["nhan"].transform("size")  # 0..1 trong từng nhãn
-    p = TY_LE * len(df) / len(tu_nhien)  # phần của lớp tự nhiên dành cho mỗi tập val, test
+    p = TY_LE * len(df) / len(tu_nhien)  
 
     tap = pd.Series("train", index=df.index)  # mặc định vào train, gồm cả lớp bổ sung
     tap.loc[tu_nhien.index] = pd.cut(vi_tri, [0, 1 - 2 * p, 1 - p, 1], labels=["train", "val", "test"], right=False).astype(str)
