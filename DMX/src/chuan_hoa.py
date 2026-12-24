@@ -34,7 +34,7 @@ def chuan_hoa(cau):
 
 
 if __name__ == "__main__":
-    sys.stdout.reconfigure(encoding="utf-8")  # để terminal Windows in được tiếng Việt
+    sys.stdout.reconfigure(encoding="utf-8")  
     print(f"Teencode: {len(TEENCODE)} từ")
     for cau in ["Máy có bơm tăng áp nhưng k mạnh", "Mới dùng đc ko lâu nhưng thấy rất OK !",
                 "Giá 50 k, dùng điện 220 v", "sp tốt, nv nhiệt tình, oke lun"]:
