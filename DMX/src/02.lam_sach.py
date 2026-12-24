@@ -11,9 +11,9 @@ from pathlib import Path
 
 import pandas as pd
 
-sys.stdout.reconfigure(encoding="utf-8")  # để terminal Windows in được tiếng Việt
+sys.stdout.reconfigure(encoding="utf-8")  
 
-DATA = Path(__file__).resolve().parents[1] / "data"  # src/ nằm cạnh data/; chạy từ thư mục nào cũng được
+DATA = Path(__file__).resolve().parents[1] / "data"  
 RAW, CLEAN = DATA / "01.raw", DATA / "02.clean"
 
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
