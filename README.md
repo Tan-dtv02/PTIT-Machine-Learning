@@ -11,6 +11,7 @@ Nhóm xây dựng mô hình cho **3 bộ dữ liệu độc lập cùng chủ đ
 
 **Đỗ Văn Tân** (nhóm trưởng) : Tiền xử lý dữ liệu thô và trích chọn đặc trưng cho ba bộ dữ liệu, Xử lý Huấn luyện bộ TaFeng
 
+- Phân công công việc, kiểm tra tiến độ chung cho cả nhóm
 - Khám phá và xử lý dữ liệu, trích chọn đặc trưng cho cả 3 bộ dữ liệu
 - DMX: cào dữ liệu, làm sạch, gán nhãn, đo kappa, chia tập, chuẩn hóa teencode
 - Huấn luyện và đánh giá bài toán Hồi quy chi tiêu và phân cụm khách hàng trên tập dữ liệu TaFeng
@@ -54,54 +55,54 @@ PTIT-Machine-Learning/
 ├── README.md
 ├── requirements.txt
 ├── .gitignore
-├── .streamlit/                      cấu hình giao diện web
-├── app/                             web app demo (Streamlit)
-│   ├── streamlit_app.py             điểm vào, thanh điều hướng
-│   ├── trang_chu.py                 trang chủ
-│   ├── trang_mua_hang.py            bài 1: dự đoán mua hàng (RetailRocket)
-│   ├── trang_chi_tieu.py            bài 2: chi tiêu và nhóm khách (TaFeng)
-│   ├── trang_cam_xuc.py             bài 3: cảm xúc đánh giá (DMX)
-│   ├── mo_hinh.py                   nạp mô hình, xử lý đầu vào, dự đoán
-│   ├── styles.py                    giao diện dùng chung
-│   ├── kiem_tra_web.py              đối chiếu số của web với notebook
-│   ├── static/fonts/                phông chữ
-│   └── requirements.txt             thư viện riêng của web
+├── .streamlit/
+├── app/
+│   ├── streamlit_app.py
+│   ├── trang_chu.py
+│   ├── trang_mua_hang.py
+│   ├── trang_chi_tieu.py
+│   ├── trang_cam_xuc.py
+│   ├── mo_hinh.py
+│   ├── styles.py
+│   ├── kiem_tra_web.py
+│   ├── static/fonts/
+│   └── requirements.txt
 ├── TaFeng/
 │   ├── README.md
-│   ├── data/02.clean/khach.csv      mỗi dòng 1 khách: đặc trưng, nhãn, cột chia tập
+│   ├── data/02.clean/khach.csv
 │   ├── notebooks/
-│   │   ├── TaFeng_kham_pha_va_xu_ly.ipynb   khám phá, làm sạch, tạo đặc trưng, chia tập
-│   │   ├── 02_hoi_quy.ipynb                 hồi quy chi tiêu tháng 2 (hurdle)
-│   │   └── 03_phan_cum.ipynb                phân cụm khách hàng (K-Means)
-│   └── models/                      hoi_quy.joblib, phan_cum.joblib
+│   │   ├── TaFeng_kham_pha_va_xu_ly.ipynb
+│   │   ├── 02_hoi_quy.ipynb
+│   │   └── 03_phan_cum.ipynb
+│   └── models/
 ├── RetailRocket/
 │   ├── README.md
-│   ├── data/02.clean/phien.csv      mỗi dòng 1 phiên: đặc trưng, nhãn, cột chia tập
+│   ├── data/02.clean/phien.csv
 │   ├── notebooks/
-│   │   ├── RR.kham_pha_va_xu_ly.ipynb       khám phá, cắt phiên, tạo đặc trưng, chia tập
-│   │   └── 02_RR_phan_loai.ipynb            3 tầng mô hình, chọn ngưỡng, chấm test, phân tích lỗi
-│   └── models/                      phan_loai.joblib
+│   │   ├── RR.kham_pha_va_xu_ly.ipynb
+│   │   └── 02_RR_phan_loai.ipynb
+│   └── models/
 └── DMX/
     ├── README.md
-    ├── prompt_gan_nhan.md           luật gán nhãn cảm xúc
+    ├── prompt_gan_nhan.md
     ├── data/
-    │   ├── 01.raw/                  review và sản phẩm thô
-    │   ├── 02.clean/                sau làm sạch
-    │   ├── 03.labeled/              đã gán nhãn (dữ liệu chuẩn cuối cùng), kèm mẫu đo kappa
-    │   ├── 04.splits/               train / val / test
-    │   ├── 05.vectors/              vector câu ViSoBERT
-    │   └── teencode.csv             từ điển viết tắt
+    │   ├── 01.raw/
+    │   ├── 02.clean/
+    │   ├── 03.labeled/
+    │   ├── 04.splits/
+    │   ├── 05.vectors/
+    │   └── teencode.csv
     ├── src/
-    │   ├── 02.lam_sach.py           làm sạch
-    │   ├── 03.kappa.py              đo độ tin cậy nhãn
-    │   ├── 04.chia_tap.py           chia tập
-    │   └── chuan_hoa.py             chuẩn hóa teencode, dùng chung cho notebook và web
+    │   ├── 02.lam_sach.py
+    │   ├── 03.kappa.py
+    │   ├── 04.chia_tap.py
+    │   └── chuan_hoa.py
     ├── notebooks/
-    │   ├── DMX_kham_pha_va_xu_ly.ipynb      khám phá dữ liệu
-    │   ├── 02_vector_cau.ipynb              tạo vector câu bằng ViSoBERT
-    │   ├── 03_huan_luyen.ipynb              TF-IDF và ViSoBERT đóng băng, chấm test, phân tích lỗi
-    │   └── 04_fine_tune.ipynb               tinh chỉnh ViSoBERT (chạy trên Kaggle, cần GPU)
-    └── models/                      dmx_tfidf_clf.joblib, dmx_visobert_clf.joblib, kết quả fine-tune (.txt)
+    │   ├── DMX_kham_pha_va_xu_ly.ipynb
+    │   ├── 02_vector_cau.ipynb
+    │   ├── 03_huan_luyen.ipynb
+    │   └── 04_fine_tune.ipynb
+    └── models/
 ```
 
 ## 6. Cài đặt và chạy
