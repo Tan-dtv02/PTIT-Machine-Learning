@@ -1,0 +1,16 @@
+# Thư viện cho web demo (app/). Nên cài vào môi trường ảo riêng, không dùng chung với notebook:
+#   python -m venv venv-web
+#   venv-web\Scripts\pip install -r app/requirements.txt
+# scikit-learn cố định 1.6.1: bản này nạp được cả 5 file .joblib của nhóm (bản 1.9.1 không nạp được
+# file của TaFeng và RetailRocket).
+--extra-index-url https://download.pytorch.org/whl/cpu
+streamlit==1.65.0
+scikit-learn==1.6.1
+pandas
+numpy
+joblib
+altair
+torch  # bản CPU, lấy từ extra-index-url ở trên
+transformers
+sentencepiece
+huggingface_hub

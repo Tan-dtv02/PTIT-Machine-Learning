@@ -16,3 +16,9 @@ RetailRocket/data/01.raw/
 
 # Dữ liệu thô của TaFeng, tải lại từ Kaggle bằng notebook
 TaFeng/data/01.raw/
+
+# Môi trường ảo riêng của web demo
+venv-web/
+
+# Mô hình ViSoBERT fine-tune (khoảng 373 MB, vượt giới hạn GitHub), tải từ Kaggle về để chạy web trên máy
+DMX/models/dmx_visobert_finetune/
