@@ -21,7 +21,7 @@ Cài đặt môi trường: xem README ở thư mục gốc. Chạy các lệnh 
 ## Dữ liệu
 
 `data/01.raw/` là dữ liệu thô, giữ nguyên như lúc thu thập. `02.clean` và `04.splits` do code sinh ra, xóa đi thì chạy lại là có.
-`01.raw/reviews.csv` còn SĐT/email của khách nên `.gitignore` bỏ qua, không đưa lên git; chỉ có trên máy đã thu thập, nên bước 2 chỉ chạy lại được ở đó. Từ `02.clean` trở đi đều có trong repo.
+`01.raw/reviews.csv` có trong repo nên bước 2 chạy lại được từ đầu. Tệp này là bản thô, chỉ dùng cho bước làm sạch; các bước sau đều đọc từ `02.clean` trở đi, đã che SĐT/email.
 `03.labeled/reviews.csv` là kết quả gán nhãn của AI và người nên không tạo lại bằng code, đừng xóa.
 
 | Tệp                      | Nội dung                                                                                                               |
@@ -48,7 +48,8 @@ Vì vậy không dùng nhãn sao làm nhãn thật mà để AI đọc chữ gá
 Mô hình chỉ học từ `noi_dung`. `so_sao` và `ghi_chu_ho_tro` (phản hồi của Điện Máy Xanh) lộ thái độ khách nên không dùng làm đặc trưng;
 vì vậy `04.splits/` không có hai cột này.
 
-**Khi dùng trên web:** đọc `03.labeled/reviews.csv` và `01.raw/products.csv` (nối qua `product_id`, chỉ hiện sản phẩm có đánh giá), không đọc `01.raw/reviews.csv` vì chưa che SĐT/email.
+**Khi dùng trên web:** trang cảm xúc chỉ dùng mô hình trong `models/` và câu mẫu lấy từ `04.splits/test.csv`, không đọc `01.raw/reviews.csv` vì là bản chưa làm sạch.
+Nếu thống kê theo sản phẩm thì đọc `03.labeled/reviews.csv` và `01.raw/products.csv` (nối qua `product_id`).
 Tỉ lệ khen / chê chỉ tính review có `bo_sung = 0`.
 2.015 câu `bo_sung = 1` là review 1–3 sao lấy thêm của 83 sản phẩm có hơn 200 đánh giá (113 sản phẩm trước khi làm sạch), 84% là chê, tính vào sẽ làm lệch tỉ lệ. Vì thế chúng chỉ nằm trong train, val và test đều là phân bố thật.
 Xếp hạng sản phẩm chỉ lấy sản phẩm có từ 20 đánh giá trở lên (538 sản phẩm).
@@ -76,7 +77,27 @@ Luật gán nhãn được thử bằng cách cho người và AI gán độc l�
 Vòng 1 có 299 câu. Sau vòng 1 người sửa lại một số nhãn theo luật mới (cột `sua_v2` trong `mau_300.xlsx`), nhãn sau sửa là nhãn nằm trong `03.labeled`.
 Kappa chỉ đo được trên mẫu 401 câu có người gán. Các câu còn lại AI gán theo cùng luật nên chưa có kappa riêng.
 
-## Việc còn lại
+## Mô hình và kết quả
 
-1. Huấn luyện và đánh giá mô hình trên `04.splits/` (trong `notebooks/`), báo cáo macro-F1 và F1 từng lớp; lớp trung tính ít nhất nên khó nhất.
-2. Làm trang DMX trên web từ `03.labeled/` và `01.raw/products.csv`.
+| Notebook              | Làm gì                                                                                                            | Ra                                                                |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `02_vector_cau.ipynb` | Tạo vector câu bằng ViSoBERT đóng băng (Kaggle, GPU)                                                              | `data/05.vectors/`                                                |
+| `03_huan_luyen.ipynb` | TF-IDF gốc, TF-IDF chuẩn hóa teencode, ViSoBERT đóng băng × Logistic Regression, LinearSVC; chọn tham số trên val | `models/dmx_tfidf_clf.joblib`, `models/dmx_visobert_clf.joblib`   |
+| `04_fine_tune.ipynb`  | Tinh chỉnh toàn bộ ViSoBERT, 3 seed, 3 epoch (Kaggle, GPU T4, khoảng 35 phút)                                     | `models/ket_qua_finetune.txt`, `models/du_doan_test_finetune.txt` |
+
+Kết quả trên test (6.652 câu), độ đo chính là macro-F1 vì lớp trung tính chỉ chiếm 9,4%:
+
+| Tầng      | Mô hình                              | Macro-F1  | Accuracy  | F1 tiêu cực | F1 trung tính | F1 tích cực |
+| --------- | ------------------------------------ | --------- | --------- | ----------- | ------------- | ----------- |
+| Mốc       | Đoán mọi câu là tích cực             | 0,239     | 56,1%     | 0           | 0             | 0,718       |
+| Tham khảo | ViSoBERT đóng băng + LinearSVC       | 0,748     | 86,0%     | 0,868       | 0,455         | 0,922       |
+| Sàn       | TF-IDF gốc + Logistic                | 0,792     | 87,8%     | 0,897       | 0,544         | 0,936       |
+| Chính     | TF-IDF chuẩn hóa teencode + Logistic | 0,806     | 89,9%     | 0,917       | 0,553         | 0,948       |
+| **Trần**  | **ViSoBERT tinh chỉnh (seed 44)**    | **0,830** | **91,4%** | **0,929**   | **0,604**     | **0,958**   |
+
+- ViSoBERT tinh chỉnh tốt nhất ở mọi độ đo. Trung bình 3 seed trên test là 0,829 ± 0,002, nên mức hơn TF-IDF (0,024) không phải do may mắn.
+- Chuẩn hóa teencode tăng macro-F1 của TF-IDF từ 0,792 lên 0,806.
+- Cùng là ViSoBERT nhưng đóng băng thì thua TF-IDF, tinh chỉnh mới đứng đầu.
+- Lớp trung tính vẫn khó nhất: 511 trong 573 câu mô hình tinh chỉnh đoán sai là nhầm vào hoặc nhầm ra khỏi lớp này.
+
+Mô hình tinh chỉnh nặng khoảng 373 MB nên không đưa lên GitHub. Muốn dùng trên web thì tải thư mục `dmx_visobert_finetune` từ Output của notebook 04 trên Kaggle, đặt vào `models/`.
