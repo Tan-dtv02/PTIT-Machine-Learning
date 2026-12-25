@@ -21,6 +21,8 @@ Nhóm xây dựng mô hình cho **3 bộ dữ liệu độc lập cùng chủ đ
 - DMX: Tiền xử lý dữ liệu đánh giá: làm sạch, chuẩn hóa teencode
 - DMX: trích xuất đặc trưng bằng ViSoBERT
 - DMX: huấn luyện và so sánh mô hình: 3 cách biểu diễn câu (TF-IDF gốc, TF-IDF chuẩn hóa teencode, ViSoBERT) × 2 thuật toán (Logistic Regression, LinearSVC)
+- DMX: tinh chỉnh (fine-tune) toàn bộ ViSoBERT
+- Xây dựng web demo cho cả 3 bài toán
 
 **Hoàng Minh Sơn** : Chịu trách nhiệm huấn luyện và đánh giá mô hình trên bộ dữ liệu Nhật ký hành vi trên web bán hàng Retailrocket
 
@@ -52,7 +54,18 @@ PTIT-Machine-Learning/
 ├── README.md
 ├── requirements.txt
 ├── .gitignore
-├── app.py                           web app demo
+├── .streamlit/                      cấu hình giao diện web
+├── app/                             web app demo (Streamlit)
+│   ├── streamlit_app.py             điểm vào, thanh điều hướng
+│   ├── trang_chu.py                 trang chủ
+│   ├── trang_mua_hang.py            bài 1: dự đoán mua hàng (RetailRocket)
+│   ├── trang_chi_tieu.py            bài 2: chi tiêu và nhóm khách (TaFeng)
+│   ├── trang_cam_xuc.py             bài 3: cảm xúc đánh giá (DMX)
+│   ├── mo_hinh.py                   nạp mô hình, xử lý đầu vào, dự đoán
+│   ├── styles.py                    giao diện dùng chung
+│   ├── kiem_tra_web.py              đối chiếu số của web với notebook
+│   ├── static/fonts/                phông chữ
+│   └── requirements.txt             thư viện riêng của web
 ├── TaFeng/
 │   ├── README.md
 │   ├── data/02.clean/khach.csv      mỗi dòng 1 khách: đặc trưng, nhãn, cột chia tập
@@ -86,8 +99,9 @@ PTIT-Machine-Learning/
     ├── notebooks/
     │   ├── DMX_kham_pha_va_xu_ly.ipynb      khám phá dữ liệu
     │   ├── 02_vector_cau.ipynb              tạo vector câu bằng ViSoBERT
-    │   └── 03_huan_luyen.ipynb              TF-IDF và ViSoBERT, chấm test, phân tích lỗi
-    └── models/                      dmx_tfidf_clf.joblib, dmx_visobert_clf.joblib
+    │   ├── 03_huan_luyen.ipynb              TF-IDF và ViSoBERT đóng băng, chấm test, phân tích lỗi
+    │   └── 04_fine_tune.ipynb               tinh chỉnh ViSoBERT (chạy trên Kaggle, cần GPU)
+    └── models/                      dmx_tfidf_clf.joblib, dmx_visobert_clf.joblib, kết quả fine-tune (.txt)
 ```
 
 ## 6. Cài đặt và chạy
@@ -101,10 +115,22 @@ python -m pip install -r requirements.txt
 ```
 
 - Notebook huấn luyện chạy trên Google Colab hoặc Kaggle. Dữ liệu thô của TaFeng và RetailRocket không lưu trong repo, notebook khám phá tự tải lại bằng `kagglehub`.
-- Web app: `streamlit run app.py`. Web chỉ đọc mô hình trong các thư mục `models/`.
+
+**Web demo** dùng môi trường riêng (Python 3.11, scikit-learn 1.6.1), không dùng chung với notebook:
+
+```
+python -m venv venv-web
+.\venv-web\Scripts\Activate.ps1
+python -m pip install -r app/requirements.txt
+streamlit run app/streamlit_app.py
+```
+
+- Web không huấn luyện lại, chỉ đọc mô hình trong các thư mục `models/` và lấy mẫu từ dữ liệu của từng bộ.
+- Mô hình ViSoBERT fine-tune nặng khoảng 373 MB, vượt giới hạn của GitHub nên không có trong repo. Tải từ Output của notebook `04_fine_tune.ipynb` trên Kaggle rồi đặt vào `DMX/models/dmx_visobert_finetune/`. Không có thư mục này thì trang cảm xúc dùng mô hình TF-IDF dự phòng và hiện cảnh báo.
+- Kiểm tra web cho ra đúng số của notebook: `python app/kiem_tra_web.py`.
 
 ## 7. Quy ước chung
 
-- Một môi trường ảo, một `requirements.txt`, một `.gitignore` ở thư mục gốc cho cả dự án.
+- Một môi trường ảo, một `requirements.txt`, một `.gitignore` ở thư mục gốc cho cả dự án; riêng web demo có môi trường và `app/requirements.txt` riêng.
 - Mỗi bộ dữ liệu cùng một khuôn: `README.md`, `data/`, `notebooks/`, `models/`. DMX có thêm `src/`.
-- `random_state=42` ở mọi bước ngẫu nhiên để chạy lại ra cùng kết quả.
+- `random_state=42` ở mọi bước ngẫu nhiên để chạy lại ra cùng kết quả; riêng fine-tune ViSoBERT chạy 3 seed 42, 43, 44 rồi báo trung bình.
